@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ML Models Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .model-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .model-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .model-icon {
+            font-size: 2em;
+            margin-right: 15px;
+            color: #667eea;
+        }
+
+        .model-title {
+            flex: 1;
+        }
+
+        .model-title h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .model-status {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        .input-section label {
+            display: block;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .feature-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-input label {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .feature-input input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            transition: border-color 0.3s ease;
+        }
+
+        .feature-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .feature-input .help-text {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .button-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-predict:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-predict:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            background: #f5f5f5;
+            color: #666;
+            flex: 1;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-section.success {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .result-section.error {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .result-label {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            color: #333;
+            font-size: 1.5em;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .result-section.error .result-value {
+            color: #d32f2f;
+            font-size: 0.95em;
+            font-weight: normal;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #1565c0;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><i class="fas fa-brain"></i> ML Models Dashboard</h1>
+        <p>Real-time Machine Learning Model Predictions</p>
+    </header>
+
+    <div class="dashboard">
+        <!-- Objective 1 Model Card -->
+        <div class="model-card">
+            <div class="model-header">
+                <div class="model-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="model-title">
+                    <h2>Model Objective 1</h2>
+                    <span class="model-status"><i class="fas fa-check-circle"></i> Active</span>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <label>Input Features (26 required)</label>
+                <div class="features-grid">
+                    <div class="feature-input">
+                        <label for="obj1_feat0">Marital status</label>
+                        <input type="number" id="obj1_feat0" value="1" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat1">Application mode</label>
+                        <input type="number" id="obj1_feat1" value="1" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat2">Daytime/evening_attendance</label>
+                        <input type="number" id="obj1_feat2" value="1" step="1">
+                        <span class="help-text">0 = Daytime, 1 = Evening</span>
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat3">Prev qual (grade)</label>
+                        <input type="number" id="obj1_feat3" value="12" step="0.1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat4">Admission grade</label>
+                        <input type="number" id="obj1_feat4" value="140" step="0.1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat5">Displaced</label>
+                        <input type="number" id="obj1_feat5" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat6">Edu. special needs</label>
+                        <input type="number" id="obj1_feat6" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat7">Debtor</label>
+                        <input type="number" id="obj1_feat7" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat8">Tuition fees paid</label>
+                        <input type="number" id="obj1_feat8" value="1" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat9">Gender</label>
+                        <input type="number" id="obj1_feat9" value="1" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat10">Scholarship holder</label>
+                        <input type="number" id="obj1_feat10" value="0" step="1">
+                        <span class="help-text">0 = No scholarship, 1 = Scholarship holder</span>
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat11">Age at enrollment</label>
+                        <input type="number" id="obj1_feat11" value="20" step="0.1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat12">1st sem credited</label>
+                        <input type="number" id="obj1_feat12" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat13">1st sem enrolled</label>
+                        <input type="number" id="obj1_feat13" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat14">1st sem evaluations</label>
+                        <input type="number" id="obj1_feat14" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat15">1st sem approved</label>
+                        <input type="number" id="obj1_feat15" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat16">1st sem grade</label>
+                        <input type="number" id="obj1_feat16" value="0" step="0.1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat17">1st sem no eval</label>
+                        <input type="number" id="obj1_feat17" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat18">2nd sem credited</label>
+                        <input type="number" id="obj1_feat18" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat19">2nd sem enrolled</label>
+                        <input type="number" id="obj1_feat19" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat20">2nd sem evaluations</label>
+                        <input type="number" id="obj1_feat20" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat21">2nd sem approved</label>
+                        <input type="number" id="obj1_feat21" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat22">2nd sem grade</label>
+                        <input type="number" id="obj1_feat22" value="0" step="0.1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat23">2nd sem no eval</label>
+                        <input type="number" id="obj1_feat23" value="0" step="1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat24">Grade</label>
+                        <input type="number" id="obj1_feat24" value="10" step="0.1">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj1_feat25">Success probability</label>
+                        <input type="number" id="obj1_feat25" value="0.5" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-section">
+                <button class="btn btn-predict" onclick="predictObj1()"><i class="fas fa-magic"></i> Predict</button>
+                <button class="btn btn-reset" onclick="resetObj1()" title="Reset inputs"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+
+            <div class="loading" id="obj1_loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #999;">Processing...</p>
+            </div>
+
+            <div class="result-section" id="obj1_result">
+                <div class="result-label">Prediction Result</div>
+                <div class="result-value" id="obj1_value">-</div>
+            </div>
+
+            <div class="info-box">
+                <strong>Model Info:</strong> This model predicts objective 1 based on 26 student demographic and curricular unit features. Adjust the feature values and click Predict to get results.
+            </div>
+        </div>
+
+        <!-- Objective 2 Model Card -->
+        <div class="model-card">
+            <div class="model-header">
+                <div class="model-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="model-title">
+                    <h2>Model Objective 2</h2>
+                    <span class="model-status"><i class="fas fa-check-circle"></i> Active</span>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <label>Input Features (6 principal components)</label>
+                <div class="features-grid">
+                    <div class="feature-input">
+                        <label for="obj2_feat0">PC1</label>
+                        <input type="number" id="obj2_feat0" value="0" step="0.01">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj2_feat1">PC2</label>
+                        <input type="number" id="obj2_feat1" value="0" step="0.01">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj2_feat2">PC3</label>
+                        <input type="number" id="obj2_feat2" value="0" step="0.01">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj2_feat3">PC4</label>
+                        <input type="number" id="obj2_feat3" value="0" step="0.01">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj2_feat4">PC5</label>
+                        <input type="number" id="obj2_feat4" value="0" step="0.01">
+                    </div>
+                    <div class="feature-input">
+                        <label for="obj2_feat5">PC6</label>
+                        <input type="number" id="obj2_feat5" value="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-section">
+                <button class="btn btn-predict" onclick="predictObj2()"><i class="fas fa-magic"></i> Predict</button>
+                <button class="btn btn-reset" onclick="resetObj2()" title="Reset inputs"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+
+            <div class="loading" id="obj2_loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #999;">Processing...</p>
+            </div>
+
+            <div class="result-section" id="obj2_result">
+                <div class="result-label">Prediction Result</div>
+                <div class="result-value" id="obj2_value">-</div>
+            </div>
+
+            <div class="info-box">
+                <strong>Model Info:</strong> This model predicts objective 2 based on 6 principal component features (PCA-reduced data). Adjust the feature values and click Predict to get results.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Objective 1 Prediction - 26 features
+    function predictObj1() {
+        const features = [];
+        for (let i = 0; i < 26; i++) {
+            const value = parseFloat(document.getElementById(`obj1_feat${i}`).value);
+            if (isNaN(value)) {
+                showError("obj1_result", "Please enter valid numbers for all features");
+                return;
+            }
+            features.push(value);
+        }
+
+        showLoading("obj1_loading", true);
+        
+        fetch("/predict/objective1", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ features: features })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Network error");
+            return res.json();
+        })
+        .then(data => {
+            showLoading("obj1_loading", false);
+            displayResult("obj1_result", "obj1_value", data.prediction);
+        })
+        .catch(error => {
+            showLoading("obj1_loading", false);
+            showError("obj1_result", "Prediction failed: " + error.message);
+        });
+    }
+
+    // Objective 2 Prediction - 6 features
+    function predictObj2() {
+        const features = [];
+        for (let i = 0; i < 6; i++) {
+            const value = parseFloat(document.getElementById(`obj2_feat${i}`).value);
+            if (isNaN(value)) {
+                showError("obj2_result", "Please enter valid numbers for all features");
+                return;
+            }
+            features.push(value);
+        }
+
+        showLoading("obj2_loading", true);
+        
+        fetch("/predict/objective2", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ features: features })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Network error");
+            return res.json();
+        })
+        .then(data => {
+            showLoading("obj2_loading", false);
+            displayResult("obj2_result", "obj2_value", data.prediction);
+        })
+        .catch(error => {
+            showLoading("obj2_loading", false);
+            showError("obj2_result", "Prediction failed: " + error.message);
+        });
+    }
+
+    // Reset Objective 1
+    function resetObj1() {
+        const defaults = [1, 1, 1, 12, 140, 0, 0, 0, 1, 1, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0.5];
+        for (let i = 0; i < 26; i++) {
+            document.getElementById(`obj1_feat${i}`).value = defaults[i];
+        }
+        document.getElementById("obj1_result").classList.remove("show");
+    }
+
+    // Reset Objective 2
+    function resetObj2() {
+        for (let i = 0; i < 6; i++) {
+            document.getElementById(`obj2_feat${i}`).value = "0";
+        }
+        document.getElementById("obj2_result").classList.remove("show");
+    }
+
+    // Helper Functions
+    function showLoading(elementId, show) {
+        const element = document.getElementById(elementId);
+        if (show) {
+            element.style.display = "block";
+        } else {
+            element.style.display = "none";
+        }
+    }
+
+    function displayResult(resultId, valueId, prediction) {
+        const resultElement = document.getElementById(resultId);
+        const valueElement = document.getElementById(valueId);
+        
+        resultElement.classList.remove("error");
+        resultElement.classList.add("success", "show");
+        
+        // Format prediction nicely
+        if (Array.isArray(prediction)) {
+            valueElement.innerText = prediction.map(v => 
+                typeof v === 'number' ? v.toFixed(4) : v
+            ).join(", ");
+        } else {
+            valueElement.innerText = typeof prediction === 'number' 
+                ? prediction.toFixed(4) 
+                : prediction;
+        }
+    }
+
+    function showError(resultId, message) {
+        const resultElement = document.getElementById(resultId);
+        const valueElement = resultElement.querySelector(".result-value");
+        
+        resultElement.classList.remove("success");
+        resultElement.classList.add("error", "show");
+        valueElement.innerText = message;
+    }
+</script>
+
+</body>
+</html>

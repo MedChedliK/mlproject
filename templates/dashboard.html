@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Success Path</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-graduation-cap"></i> Success Path
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-item"><a href="/dashboard" class="nav-link active"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+                <li class="nav-item"><a href="/predict" class="nav-link"><i class="fas fa-chart-line"></i> AI Prediction</a></li>
+                <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-users"></i> Analytics</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Dashboard</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="sidebar-link active">
+                    <i class="fas fa-chart-pie"></i> Overview
+                </a>
+                <a href="#model1" class="sidebar-link">
+                    <i class="fas fa-robot"></i> Model 1 Stats
+                </a>
+                <a href="#model2" class="sidebar-link">
+                    <i class="fas fa-microchip"></i> Model 2 Stats
+                </a>
+                <a href="#performance" class="sidebar-link">
+                    <i class="fas fa-tachometer-alt"></i> Performance
+                </a>
+                <a href="/predict" class="sidebar-link">
+                    <i class="fas fa-wand-magic-sparkles"></i> Make Prediction
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="header-title">
+                    <h1>Analytics Dashboard</h1>
+                    <p>Comprehensive insights and performance metrics</p>
+                </div>
+                <div class="header-controls">
+                    <button class="btn-icon" title="Refresh">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button class="btn-icon" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="btn-icon" title="Download">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overview" class="dashboard-section">
+                <h2 class="section-title">Overview</h2>
+                
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-label">Total Predictions</p>
+                            <h3 class="kpi-value">10,250</h3>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i> 12.5% this month
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-label">Model Accuracy</p>
+                            <h3 class="kpi-value">98.5%</h3>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i> 2.3% improvement
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-label">Avg Response Time</p>
+                            <h3 class="kpi-value">45 ms</h3>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-down"></i> 15% faster
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-label">System Uptime</p>
+                            <h3 class="kpi-value">99.9%</h3>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-check"></i> Excellent
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <!-- Predictions Trend -->
+                    <div class="chart-card">
+                        <h3 class="chart-title">Predictions Trend</h3>
+                        <div class="chart-placeholder">
+                            <div class="chart-bars">
+                                <div class="bar" style="height: 60%"></div>
+                                <div class="bar" style="height: 75%"></div>
+                                <div class="bar" style="height: 85%"></div>
+                                <div class="bar" style="height: 90%"></div>
+                                <div class="bar" style="height: 95%"></div>
+                                <div class="bar" style="height: 88%"></div>
+                                <div class="bar" style="height: 78%"></div>
+                            </div>
+                        </div>
+                        <div class="chart-info">
+                            <small>Last 7 days • Increasing trend</small>
+                        </div>
+                    </div>
+
+                    <!-- Model Distribution -->
+                    <div class="chart-card">
+                        <h3 class="chart-title">Model Usage Distribution</h3>
+                        <div class="chart-placeholder">
+                            <div class="pie-chart">
+                                <div class="pie-segment" style="--percentage: 60%">
+                                    <span>60%</span>
+                                </div>
+                                <div class="pie-segment" style="--percentage: 40%">
+                                    <span>40%</span>
+                                </div>
+                            </div>
+                            <div class="pie-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color model-1"></span>
+                                    Model 1: 60%
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color model-2"></span>
+                                    Model 2: 40%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Model 1 Stats -->
+            <section id="model1" class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-robot"></i> Model Objective 1 Statistics
+                </h2>
+                
+                <div class="model-stats-grid">
+                    <div class="stat-box">
+                        <h4>Predictions</h4>
+                        <p class="stat-value">6,150</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Accuracy</h4>
+                        <p class="stat-value">98.7%</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Precision</h4>
+                        <p class="stat-value">97.5%</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Recall</h4>
+                        <p class="stat-value">99.2%</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>F1 Score</h4>
+                        <p class="stat-value">0.984</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Avg Response</h4>
+                        <p class="stat-value">42 ms</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Model 2 Stats -->
+            <section id="model2" class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-microchip"></i> Model Objective 2 Statistics
+                </h2>
+                
+                <div class="model-stats-grid">
+                    <div class="stat-box">
+                        <h4>Predictions</h4>
+                        <p class="stat-value">4,100</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>R² Score</h4>
+                        <p class="stat-value">0.945</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>RMSE</h4>
+                        <p class="stat-value">0.127</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>MAE</h4>
+                        <p class="stat-value">0.089</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Components</h4>
+                        <p class="stat-value">6 (PCA)</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Avg Response</h4>
+                        <p class="stat-value">48 ms</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section id="performance" class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-tachometer-alt"></i> Performance Metrics
+                </h2>
+                
+                <div class="performance-grid">
+                    <div class="performance-card">
+                        <h3>Response Time Distribution</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%"></div>
+                        </div>
+                        <small>Average: 45ms | Min: 12ms | Max: 198ms</small>
+                    </div>
+
+                    <div class="performance-card">
+                        <h3>Error Rate</h3>
+                        <div class="progress-bar success">
+                            <div class="progress-fill" style="width: 99%"></div>
+                        </div>
+                        <small>Success Rate: 99.7% | Errors: 0.3%</small>
+                    </div>
+
+                    <div class="performance-card">
+                        <h3>Model Reliability</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 98%"></div>
+                        </div>
+                        <small>Uptime: 99.9% | Reliability Score: 98%</small>
+                    </div>
+
+                    <div class="performance-card">
+                        <h3>Data Processing</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 75%"></div>
+                        </div>
+                        <small>Throughput: 500 predictions/sec | Capacity: 75%</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Predictions -->
+            <section class="dashboard-section">
+                <h2 class="section-title">Recent Predictions</h2>
+                
+                <div class="table-responsive">
+                    <table class="predictions-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Model</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                                <th>Response Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2025-12-13 14:32:45</td>
+                                <td><span class="badge badge-1">Model 1</span></td>
+                                <td>0.92</td>
+                                <td>98.5%</td>
+                                <td>42ms</td>
+                                <td><span class="status-badge success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-12-13 14:31:22</td>
+                                <td><span class="badge badge-2">Model 2</span></td>
+                                <td>78.5</td>
+                                <td>95.2%</td>
+                                <td>48ms</td>
+                                <td><span class="status-badge success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-12-13 14:30:01</td>
+                                <td><span class="badge badge-1">Model 1</span></td>
+                                <td>0.87</td>
+                                <td>97.1%</td>
+                                <td>39ms</td>
+                                <td><span class="status-badge success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-12-13 14:28:15</td>
+                                <td><span class="badge badge-2">Model 2</span></td>
+                                <td>82.3</td>
+                                <td>96.8%</td>
+                                <td>51ms</td>
+                                <td><span class="status-badge success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-12-13 14:27:03</td>
+                                <td><span class="badge badge-1">Model 1</span></td>
+                                <td>0.95</td>
+                                <td>99.2%</td>
+                                <td>44ms</td>
+                                <td><span class="status-badge success">Success</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Success Path. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
